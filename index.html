@@ -1,6 +1,371 @@
-HTML
 <!doctype html>
 <html lang="pt-BR">
-<head><meta charset="utf-8"><title>Teste</title></head>
-<body><h1>Parte 1 concluída</h1></body>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Apoio de Conversas — Espaço Rápido</title>
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --card: #ffffff;
+      --text: #1f2933;
+      --muted: #616e7c;
+      --primary: #2f6f62;
+      --primary-hover: #24574d;
+      --accent: #e6f2ef;
+      --border: #d9e2ec;
+      --warn-bg: #fff8e6;
+      --warn-border: #f0d58c;
+      --warn-text: #6b5300;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; }
+    .container { max-width: 560px; margin: 0 auto; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+    h1 { font-size: 1.35rem; margin: 0 0 6px; color: var(--primary); }
+    p.subtitle { margin: 0; font-size: 0.94rem; color: var(--muted); line-height: 1.45; }
+    label { display: block; font-size: 0.88rem; font-weight: 600; margin: 14px 0 6px; }
+    .pills { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pill {
+      flex: 1 1 30%;
+      min-width: 100px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+      color: var(--text);
+      font-size: 0.88rem;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+    .pill.active {
+      background: var(--accent);
+      border-color: var(--primary);
+      color: var(--primary);
+      font-weight: 600;
+    }
+    textarea {
+      width: 100%;
+      min-height: 92px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.95rem;
+      resize: vertical;
+      line-height: 1.4;
+    }
+    textarea:focus { outline: none; border-color: var(--primary); }
+    button.primary {
+      width: 100%;
+      margin-top: 14px;
+      padding: 13px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.98rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.primary:hover { background: var(--primary-hover); }
+    .mirror {
+      background: var(--accent);
+      border-left: 4px solid var(--primary);
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      line-height: 1.45;
+      margin-bottom: 14px;
+    }
+    .option-box {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: #fafbfc;
+    }
+    .option-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .option-text { font-size: 0.94rem; line-height: 1.45; margin: 0; }
+    .btn-copy {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      color: var(--text);
+    }
+    .btn-copy:hover { border-color: var(--primary); color: var(--primary); }
+    .next-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    .btn-secondary {
+      flex: 1 1 45%;
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+      background: #fff;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      cursor: pointer;
+      color: var(--text);
+      font-weight: 500;
+    }
+    .btn-secondary:hover { border-color: var(--primary); color: var(--primary); }
+    .hint-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      background: #f0f4f8;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      line-height: 1.45;
+      display: none;
+    }
+    .history-item {
+      border-top: 1px solid var(--border);
+      padding: 10px 0;
+      font-size: 0.86rem;
+      line-height: 1.4;
+    }
+    .history-item:first-child { border-top: none; padding-top: 0; }
+    .history-meta { font-size: 0.78rem; color: var(--muted); margin-bottom: 2px; }
+    .disclaimer {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.82rem;
+      line-height: 1.45;
+    }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <h1>Respira e responde</h1>
+      <p class="subtitle">Um espaço rápido para organizar o que você quer dizer em conversas difíceis — no seu tom, sem precisar escrever no calor da hora.</p>
+
+      <label>1. Qual é o cenário agora?</label>
+      <div class="pills" id="scenario-pills">
+        <button type="button" class="pill active" data-value="trabalho">Trabalho / Liderança</button>
+        <button type="button" class="pill" data-value="pessoal">Família / Pessoal</button>
+        <button type="button" class="pill" data-value="sobrecarga">Sobrecarga do dia</button>
+      </div>
+
+      <label>2. Qual tom combina mais com você hoje?</label>
+      <div class="pills" id="tone-pills">
+        <button type="button" class="pill" data-value="direto">1 · Direto e firme</button>
+        <button type="button" class="pill active" data-value="calmo">2 · Calmo e educado</button>
+        <button type="button" class="pill" data-value="informal">3 · Leve e informal</button>
+      </div>
+
+      <label for="situation">3. O que aconteceu? (resuma em 1 ou 2 frases)</label>
+      <textarea id="situation" placeholder="Ex.: Levei uma bronca por um erro que não era meu e fiquei sem saber como responder..."></textarea>
+
+      <button type="button" class="primary" id="generate-btn">Gerar minhas 3 opções</button>
+    </div>
+
+    <div class="card hidden" id="result-card">
+      <div class="mirror" id="mirror-text"></div>
+      <div id="options-list"></div>
+
+      <label style="margin-top:16px;">Antes de mandar, quer dar o próximo passo?</label>
+      <div class="next-actions">
+        <button type="button" class="btn-secondary" id="btn-risk">Ver risco de mandar agora</button>
+        <button type="button" class="btn-secondary" id="btn-save">Salvar no meu resumo da semana</button>
+      </div>
+      <div class="hint-box" id="hint-box"></div>
+    </div>
+
+    <div class="card hidden" id="history-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <strong style="font-size:0.95rem;">Meu resumo da semana (salvo só aqui)</strong>
+        <button type="button" class="btn-copy" id="clear-history">Limpar</button>
+      </div>
+      <div id="history-list"></div>
+    </div>
+
+    <div class="disclaimer">
+      <strong>Aviso importante:</strong> esta ferramenta apoia a organização de ideias e comunicação em situações do dia a dia e <strong>não substitui psicoterapia ou atendimento profissional</strong>. Em caso de crise emocional ou angústia intensa, ligue gratuitamente para o <strong>CVV — 188</strong> (24 horas).
+    </div>
+  </div>
+
+  <script>
+    let scenario = localStorage.getItem('apoio_scenario') || 'trabalho';
+    let tone = localStorage.getItem('apoio_tone') || 'calmo';
+
+    function setupPills(containerId, current, onChange) {
+      const container = document.getElementById(containerId);
+      container.querySelectorAll('.pill').forEach(btn => {
+        if (btn.dataset.value === current) btn.classList.add('active');
+        else btn.classList.remove('active');
+        btn.addEventListener('click', () => {
+          container.querySelectorAll('.pill').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          onChange(btn.dataset.value);
+        });
+      });
+    }
+
+    setupPills('scenario-pills', scenario, (v) => { scenario = v; localStorage.setItem('apoio_scenario', v); });
+    setupPills('tone-pills', tone, (v) => { tone = v; localStorage.setItem('apoio_tone', v); });
+
+    const templates = {
+      trabalho: {
+        mirror: 'Quando há cobrança injusta ou ruído no trabalho, o cansaço vem em dobro: pelo problema em si e por ter que se explicar com calma.',
+        direto: [
+          { label: 'Curta e firme', text: 'Oi, [Nome]. Só para deixar registrado: esse ponto não estava sob minha responsabilidade. Podemos alinhar o que realmente compete a mim daqui para frente?' },
+          { label: 'Pedir confirmação', text: 'Sobre o que conversamos hoje: prefiro validar os fatos antes de assumir qualquer erro. Se houver pendência minha, me aponta exatamente qual é.' },
+          { label: 'Encerrar o ruído', text: 'Entendi o alerta, mas o caso em questão não era meu. Sigo focado(a) nas minhas entregas e à disposição para alinhar por escrito.' }
+        ],
+        calmo: [
+          { label: 'Esclarecer com tranquilidade', text: 'Oi, [Nome], pensando na nossa conversa de hoje, só queria deixar registrado com calma que o assunto tratado não envolvia a minha atuação, mas fico à disposição para alinharmos qualquer ponto que ajude a equipe.' },
+          { label: 'Alinhamento futuro', text: 'Oi, [Nome], tudo bem? Queria alinhar um ponto rapidinho: quando surgir alguma ocorrência com outra pessoa, podemos confirmar antes quem está envolvido para evitarmos ruído?' },
+          { label: 'Curta e serena', text: 'Oi, [Nome], obrigada pelo retorno de hoje. Só reforçando que o caso não era comigo, mas sigo disponível para o que precisar no meu setor.' }
+        ],
+        informal: [
+          { label: 'Leve e clara', text: 'Oi, [Nome], só passando para dar um toque: fui dar uma olhada depois e aquele assunto nem era comigo. Qualquer coisa que for da minha parte me chama que eu resolvo!' },
+          { label: 'Sem peso', text: 'Ei, [Nome], só para não ficar mal-entendido da nossa conversa: aquela parte não passava por mim, beleza? Seguimos em frente.' },
+          { label: 'Abertura tranquila', text: 'Oi, [Nome], queria só alinhar aquela situação com calma porque acho que houve uma confusão de quem estava envolvido. Quando puder, me dá um oi.' }
+        ],
+        risk: 'Se a outra pessoa ainda estiver no calor da discussão, mandar agora pode soar defensivo. Se der, espere 2 a 4 horas (ou amanhã cedo) e escolha a opção mais curta.'
+      },
+      pessoal: {
+        mirror: 'Em conversa pessoal ou familiar, o mais difícil é colocar limite sem sentir culpa nem transformar um incômodo pequeno em briga.',
+        direto: [
+          { label: 'Limite claro', text: 'Eu gosto de você, mas do jeito que foi falado comigo não foi legal. Preciso de mais respeito quando a gente discordar.' },
+          { label: 'Pausa necessária', text: 'Agora estou cansado(a) para resolver isso sem me estressar. Prefiro conversar amanhã com a cabeça mais fresca.' },
+          { label: 'Objetiva', text: 'Não foi isso que eu quis dizer nem o que aconteceu. Vamos ouvir um ao outro com calma antes de tirar conclusão.' }
+        ],
+        calmo: [
+          { label: 'Acolhedora com limite', text: 'Entendo que você também esteja no seu limite hoje, mas fiquei chateado(a) com a forma como isso veio para mim. Podemos conversar com mais calma depois?' },
+          { label: 'Sem acusar', text: 'Quando isso aconteceu, eu me senti sobrecarregado(a). Não quero brigar, só queria que a gente ajustasse como falar dessas coisas.' },
+          { label: 'Serena', text: 'Vou dar um respiro aqui para não responder no impulso. Mais tarde eu te retorno com calma, tudo bem?' }
+        ],
+        informal: [
+          { label: 'Leve', text: 'Olha, hoje não foi meu melhor momento para ouvir isso desse jeito. Vamos respirar e falar depois com mais tranquilidade?' },
+          { label: 'Sincera e simples', text: 'Fiquei meio chateado(a) com o que rolou agora há pouco. Não quero clima ruim, só queria deixar claro.' },
+          { label: 'Desarmar tensão', text: 'Acho que a gente se perdeu no tom agora. Bora deixar a poeira baixar e voltar nesse assunto amanhã?' }
+        ],
+        risk: 'Responder por mensagem no meio da emoção costuma aumentar o mal-entendido. Se possível, use apenas a opção de pedir uma pausa e fale depois.'
+      },
+      sobrecarga: {
+        mirror: 'Quando tudo se acumula ao mesmo tempo, até uma resposta simples parece pesada demais. O objetivo aqui é ganhar fôlego sem se justificar em excesso.',
+        direto: [
+          { label: 'Pedir prazo', text: 'Hoje não consigo dar atenção adequada a isso. Te retorno amanhã até [horário].' },
+          { label: 'Dizer não com clareza', text: 'No momento estou no limite de demandas e não consigo assumir mais esse ponto agora.' },
+          { label: 'Priorizar', text: 'Consigo resolver uma coisa de cada vez. Qual dessas duas é a prioridade real para hoje?' }
+        ],
+        calmo: [
+          { label: 'Ganhar tempo', text: 'Oi, [Nome], vi sua mensagem! Como hoje estou com o dia bastante cheio, prefiro te responder com calma amanhã cedo para não te dar um retorno pela metade.' },
+          { label: 'Ajustar expectativa', text: 'Tudo bem? Recebi aqui, mas não vou conseguir fechar isso hoje. Assim que eu conseguir focar, te aviso.' },
+          { label: 'Curta e gentil', text: 'Obrigada por avisar! Vou deixar anotado para ver com tranquilidade no meu próximo horário livre.' }
+        ],
+        informal: [
+          { label: 'Sincera', text: 'Hoje a cabeça já está cheia por aqui, então vou te responder direitinho amanhã para não falar bobagem, beleza?' },
+          { label: 'Leve', text: 'Vi agora! Deixa eu só respirar e fechar o que está pegando hoje que já te dou um retorno.' },
+          { label: 'Prática', text: 'Tô correndo com mil coisas agora, mas não esqueci de você. Te chamo assim que desafogar!' }
+        ],
+        risk: 'Tentar responder tudo "para se livrar logo" costuma gerar mais cobrança depois. Proteja seu horário: mande apenas o prazo realista e feche a conversa.'
+      }
+    };
+
+    const generateBtn = document.getElementById('generate-btn');
+    const resultCard = document.getElementById('result-card');
+    const mirrorText = document.getElementById('mirror-text');
+    const optionsList = document.getElementById('options-list');
+    const hintBox = document.getElementById('hint-box');
+
+    generateBtn.addEventListener('click', () => {
+      const text = document.getElementById('situation').value.trim();
+      const data = templates[scenario];
+      const list = data[tone];
+
+      mirrorText.textContent = text
+        ? `Leitura rápida: ${data.mirror}`
+        : `Leitura rápida: ${data.mirror} (Dica: se quiser, escreva 1 frase do que houve acima para guardar no seu resumo.)`;
+
+      optionsList.innerHTML = '';
+      list.forEach((opt, i) => {
+        const div = document.createElement('div');
+        div.className = 'option-box';
+        div.innerHTML = `
+          <div class="option-head">
+            <span>Opção ${i + 1} · ${opt.label}</span>
+            <button type="button" class="btn-copy">Copiar</button>
+          </div>
+          <p class="option-text">${opt.text}</p>
+        `;
+        div.querySelector('.btn-copy').addEventListener('click', (e) => {
+          navigator.clipboard.writeText(opt.text);
+          e.target.textContent = 'Copiado!';
+          setTimeout(() => { e.target.textContent = 'Copiar'; }, 1500);
+        });
+        optionsList.appendChild(div);
+      });
+
+      hintBox.style.display = 'none';
+      resultCard.classList.remove('hidden');
+      resultCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
+
+    document.getElementById('btn-risk').addEventListener('click', () => {
+      hintBox.textContent = `Risco de mandar agora: ${templates[scenario].risk}`;
+      hintBox.style.display = 'block';
+    });
+
+    function loadHistory() {
+      const items = JSON.parse(localStorage.getItem('apoio_history') || '[]');
+      const card = document.getElementById('history-card');
+      const list = document.getElementById('history-list');
+      if (!items.length) { card.classList.add('hidden'); return; }
+      card.classList.remove('hidden');
+      list.innerHTML = items.map(it => `
+        <div class="history-item">
+          <div class="history-meta">${it.date} · ${it.scenario} · tom ${it.tone}</div>
+          <div>${it.text}</div>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('btn-save').addEventListener('click', () => {
+      const txt = document.getElementById('situation').value.trim() || 'Situação registrada sem texto.';
+      const items = JSON.parse(localStorage.getItem('apoio_history') || '[]');
+      const labelMap = { trabalho: 'Trabalho', pessoal: 'Pessoal', sobrecarga: 'Sobrecarga' };
+      items.unshift({
+        date: new Date().toLocaleDateString('pt-BR'),
+        scenario: labelMap[scenario],
+        tone,
+        text: txt
+      });
+      localStorage.setItem('apoio_history', JSON.stringify(items.slice(0, 10)));
+      loadHistory();
+      hintBox.textContent = 'Salvo no seu resumo da semana (fica guardado só no seu celular/navegador).';
+      hintBox.style.display = 'block';
+    });
+
+    document.getElementById('clear-history').addEventListener('click', () => {
+      localStorage.removeItem('apoio_history');
+      loadHistory();
+    });
+
+    loadHistory();
+  </script>
+</body>
 </html>
