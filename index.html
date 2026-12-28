@@ -192,4 +192,223 @@
       <div class="pills" id="scenario-pills">
         <button type="button" class="pill active" data-value="trabalho">Trabalho / Liderança</button>
         <button type="button" class="pill" data-value="pessoal">Família / Pessoal</button>
-        <button type="button" class="pill" data-value="sobrecarga">Sobrecarga do dia
+        <button type="button" class="pill" data-value="sobrecarga">Sobrecarga do dia</button>
+      </div>
+
+      <label>2. Qual tom combina mais com você hoje?</label>
+      <div class="pills" id="tone-pills">
+        <button type="button" class="pill" data-value="direto">1 · Direto e firme</button>
+        <button type="button" class="pill active" data-value="calmo">2 · Calmo e educado</button>
+        <button type="button" class="pill" data-value="informal">3 · Leve e informal</button>
+      </div>
+
+      <label for="situation">3. Solte aqui o que aconteceu (pode ser só um desabafo)</label>
+      <textarea id="situation" placeholder="Ex.: Estou cansada de engolir sapo e hoje nem quero responder nada, só precisava tirar isso da cabeça..."></textarea>
+
+      <div class="main-actions">
+        <button type="button" class="vent-btn" id="vent-only-btn">Só desabafar e guardar</button>
+        <button type="button" class="primary" id="generate-btn">Quero 3 opções de resposta</button>
+      </div>
+    </div>
+
+    <div class="card hidden" id="result-card">
+      <div class="mirror" id="mirror-text"></div>
+      <div id="options-list"></div>
+
+      <label id="next-step-label" style="margin-top:16px;">O que você prefere fazer agora?</label>
+      <div class="next-actions">
+        <button type="button" class="btn-secondary" id="btn-silence">Ver impacto de não responder</button>
+        <button type="button" class="btn-secondary" id="btn-save">Guardar no resumo / Cofre 24h</button>
+      </div>
+      <div class="hint-box" id="hint-box"></div>
+    </div>
+
+    <div class="card hidden" id="history-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <strong style="font-size:0.95rem;">Meu resumo da semana (salvo só aqui)</strong>
+        <button type="button" class="btn-copy" id="clear-history">Limpar</button>
+      </div>
+      <div id="history-list"></div>
+    </div>
+
+    <div class="disclaimer">
+      <strong>Aviso importante:</strong> esta ferramenta apoia a organização de ideias e desabafos do dia a dia e <strong>não substitui psicoterapia ou atendimento profissional</strong>. Em caso de crise emocional ou angústia intensa, ligue gratuitamente para o <strong>CVV — 188</strong> (24 horas).
+    </div>
+  </div>
+
+  <script>
+    let scenario = localStorage.getItem('apoio_scenario') || 'trabalho';
+    let tone = localStorage.getItem('apoio_tone') || 'calmo';
+    let lastMode = 'resposta';
+
+    function setupPills(containerId, current, onChange) {
+      const container = document.getElementById(containerId);
+      container.querySelectorAll('.pill').forEach(btn => {
+        if (btn.dataset.value === current) btn.classList.add('active');
+        else btn.classList.remove('active');
+        btn.addEventListener('click', () => {
+          container.querySelectorAll('.pill').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          onChange(btn.dataset.value);
+        });
+      });
+    }
+
+    setupPills('scenario-pills', scenario, (v) => { scenario = v; localStorage.setItem('apoio_scenario', v); });
+    setupPills('tone-pills', tone, (v) => { tone = v; localStorage.setItem('apoio_tone', v); });
+
+    const templates = {
+      trabalho: {
+        mirror: 'Quando há cobrança injusta ou ruído no trabalho, o cansaço vem em dobro: pelo problema em si e por ter que se explicar com calma.',
+        vent: 'Você não precisa responder nem resolver isso agora. Deixar o que pesou escrito aqui já ajuda a tirar da cabeça. Se quiser, guarde no Cofre 24h e releia amanhã com a mente mais descansada.',
+        silence: 'No trabalho, ficar em silêncio por algumas horas costuma te proteger de uma resposta defensiva. Só vale retomar se o silêncio puder ser lido como concordância com um erro que não foi seu.',
+        direto: [
+          { label: 'Curta e firme', text: 'Oi, [Nome]. Só para deixar registrado: esse ponto não estava sob minha responsabilidade. Podemos alinhar o que realmente compete a mim daqui para frente?' },
+          { label: 'Pedir confirmação', text: 'Sobre o que conversamos hoje: prefiro validar os fatos antes de assumir qualquer erro. Se houver pendência minha, me aponta exatamente qual é.' },
+          { label: 'Encerrar o ruído', text: 'Entendi o alerta, mas o caso em questão não era meu. Sigo focado(a) nas minhas entregas e à disposição para alinhar por escrito.' }
+        ],
+        calmo: [
+          { label: 'Esclarecer com tranquilidade', text: 'Oi, [Nome], pensando na nossa conversa de hoje, só queria deixar registrado com calma que o assunto tratado não envolvia a minha atuação, mas fico à disposição para alinharmos qualquer ponto que ajude a equipe.' },
+          { label: 'Alinhamento futuro', text: 'Oi, [Nome], tudo bem? Queria alinhar um ponto rapidinho: quando surgir alguma ocorrência com outra pessoa, podemos confirmar antes quem está envolvido para evitarmos ruído?' },
+          { label: 'Curta e serena', text: 'Oi, [Nome], obrigada pelo retorno de hoje. Só reforçando que o caso não era comigo, mas sigo disponível para o que precisar no meu setor.' }
+        ],
+        informal: [
+          { label: 'Leve e clara', text: 'Oi, [Nome], só passando para dar um toque: fui dar uma olhada depois e aquele assunto nem era comigo. Qualquer coisa que for da minha parte me chama que eu resolvo!' },
+          { label: 'Sem peso', text: 'Ei, [Nome], só para não ficar mal-entendido da nossa conversa: aquela parte não passava por mim, beleza? Seguimos em frente.' },
+          { label: 'Abertura tranquila', text: 'Oi, [Nome], queria só alinhar aquela situação com calma porque acho que houve uma confusão de quem estava envolvido. Quando puder, me dá um oi.' }
+        ]
+      },
+      pessoal: {
+        mirror: 'Em conversa pessoal ou familiar, o mais difícil é colocar limite sem sentir culpa nem transformar um incômodo pequeno em briga.',
+        vent: 'Tudo bem não ter energia para responder hoje. Nem toda conversa merece resposta imediata — às vezes o maior cuidado com você mesma é fechar o celular e descansar.',
+        silence: 'Em conflitos pessoais, não responder no calor da emoção quase sempre evita palavras que a gente se arrepende depois. Um respiro até amanhã costuma acalmar os dois lados.',
+        direto: [
+          { label: 'Limite claro', text: 'Eu gosto de você, mas do jeito que foi falado comigo não foi legal. Preciso de mais respeito quando a gente discordar.' },
+          { label: 'Pausa necessária', text: 'Agora estou cansado(a) para resolver isso sem me estressar. Prefiro conversar amanhã com a cabeça mais fresca.' },
+          { label: 'Objetiva', text: 'Não foi isso que eu quis dizer nem o que aconteceu. Vamos ouvir um ao outro com calma antes de tirar conclusão.' }
+        ],
+        calmo: [
+          { label: 'Acolhedora com limite', text: 'Entendo que você também esteja no seu limite hoje, mas fiquei chateado(a) com a forma como isso veio para mim. Podemos conversar com mais calma depois?' },
+          { label: 'Sem acusar', text: 'Quando isso aconteceu, eu me senti sobrecarregado(a). Não quero brigar, só queria que a gente ajustasse como falar dessas coisas.' },
+          { label: 'Serena', text: 'Vou dar um respiro aqui para não responder no impulso. Mais tarde eu te retorno com calma, tudo bem?' }
+        ],
+        informal: [
+          { label: 'Leve', text: 'Olha, hoje não foi meu melhor momento para ouvir isso desse jeito. Vamos respirar e falar depois com mais tranquilidade?' },
+          { label: 'Sincera e simples', text: 'Fiquei meio chateado(a) com o que rolou agora há pouco. Não quero clima ruim, só queria deixar claro.' },
+          { label: 'Desarmar tensão', text: 'Acho que a gente se perdeu no tom agora. Bora deixar a poeira baixar e voltar nesse assunto amanhã?' }
+        ]
+      },
+      sobrecarga: {
+        mirror: 'Quando tudo se acumula ao mesmo tempo, até uma resposta simples parece pesada demais. O objetivo aqui é ganhar fôlego sem se justificar em excesso.',
+        vent: 'Seu corpo e sua cabeça estão pedindo pausa. Solte esse peso aqui no resumo e dê permissão para si mesma de não resolver mais nada hoje.',
+        silence: 'Quando você está sobrecarregada, o silêncio temporário protege a sua energia. O mundo raramente quebra por esperar uma resposta até o dia seguinte.',
+        direto: [
+          { label: 'Pedir prazo', text: 'Hoje não consigo dar atenção adequada a isso. Te retorno amanhã até [horário].' },
+          { label: 'Dizer não com clareza', text: 'No momento estou no limite de demandas e não consigo assumir mais esse ponto agora.' },
+          { label: 'Priorizar', text: 'Consigo resolver uma coisa de cada vez. Qual dessas duas é a prioridade real para hoje?' }
+        ],
+        calmo: [
+          { label: 'Ganhar tempo', text: 'Oi, [Nome], vi sua mensagem! Como hoje estou com o dia bastante cheio, prefiro te responder com calma amanhã cedo para não te dar um retorno pela metade.' },
+          { label: 'Ajustar expectativa', text: 'Tudo bem? Recebi aqui, mas não vou conseguir fechar isso hoje. Assim que eu conseguir focar, te aviso.' },
+          { label: 'Curta e gentil', text: 'Obrigada por avisar! Vou deixar anotado para ver com tranquilidade no meu próximo horário livre.' }
+        ],
+        informal: [
+          { label: 'Sincera', text: 'Hoje a cabeça já está cheia por aqui, então vou te responder direitinho amanhã para não falar bobagem, beleza?' },
+          { label: 'Leve', text: 'Vi agora! Deixa eu só respirar e fechar o que está pegando hoje que já te dou um retorno.' },
+          { label: 'Prática', text: 'Tô correndo com mil coisas agora, mas não esqueci de você. Te chamo assim que desafogar!' }
+        ]
+      }
+    };
+
+    const resultCard = document.getElementById('result-card');
+    const mirrorText = document.getElementById('mirror-text');
+    const optionsList = document.getElementById('options-list');
+    const hintBox = document.getElementById('hint-box');
+
+    document.getElementById('vent-only-btn').addEventListener('click', () => {
+      lastMode = 'desabafo';
+      const data = templates[scenario];
+      mirrorText.className = 'mirror vent-mirror';
+      mirrorText.textContent = `Sem pressão para responder: ${data.vent}`;
+      optionsList.innerHTML = '';
+      hintBox.style.display = 'none';
+      resultCard.classList.remove('hidden');
+      resultCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
+
+    document.getElementById('generate-btn').addEventListener('click', () => {
+      lastMode = 'resposta';
+      const data = templates[scenario];
+      const list = data[tone];
+      mirrorText.className = 'mirror';
+      mirrorText.textContent = `Leitura rápida: ${data.mirror}`;
+
+      optionsList.innerHTML = '';
+      list.forEach((opt, i) => {
+        const div = document.createElement('div');
+        div.className = 'option-box';
+        div.innerHTML = `
+          <div class="option-head">
+            <span>Opção ${i + 1} · ${opt.label}</span>
+            <button type="button" class="btn-copy">Copiar</button>
+          </div>
+          <p class="option-text">${opt.text}</p>
+        `;
+        div.querySelector('.btn-copy').addEventListener('click', (e) => {
+          navigator.clipboard.writeText(opt.text);
+          e.target.textContent = 'Copiado!';
+          setTimeout(() => { e.target.textContent = 'Copiar'; }, 1500);
+        });
+        optionsList.appendChild(div);
+      });
+
+      hintBox.style.display = 'none';
+      resultCard.classList.remove('hidden');
+      resultCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
+
+    document.getElementById('btn-silence').addEventListener('click', () => {
+      hintBox.textContent = `E se eu não responder? ${templates[scenario].silence}`;
+      hintBox.style.display = 'block';
+    });
+
+    function loadHistory() {
+      const items = JSON.parse(localStorage.getItem('apoio_history') || '[]');
+      const card = document.getElementById('history-card');
+      const list = document.getElementById('history-list');
+      if (!items.length) { card.classList.add('hidden'); return; }
+      card.classList.remove('hidden');
+      list.innerHTML = items.map(it => `
+        <div class="history-item">
+          <div class="history-meta">${it.date} · ${it.scenario} <span class="badge">${it.mode === 'desabafo' ? 'Só desabafo' : 'Tom ' + it.tone}</span></div>
+          <div>${it.text}</div>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('btn-save').addEventListener('click', () => {
+      const txt = document.getElementById('situation').value.trim() || 'Registro salvo sem texto.';
+      const items = JSON.parse(localStorage.getItem('apoio_history') || '[]');
+      const labelMap = { trabalho: 'Trabalho', pessoal: 'Pessoal', sobrecarga: 'Sobrecarga' };
+      items.unshift({
+        date: new Date().toLocaleDateString('pt-BR'),
+        scenario: labelMap[scenario],
+        tone,
+        mode: lastMode,
+        text: txt
+      });
+      localStorage.setItem('apoio_history', JSON.stringify(items.slice(0, 10)));
+      loadHistory();
+      hintBox.textContent = 'Guardado no seu resumo da semana (salvo apenas no seu celular/navegador).';
+      hintBox.style.display = 'block';
+    });
+
+    document.getElementById('clear-history').addEventListener('click', () => {
+      localStorage.removeItem('apoio_history');
+      loadHistory();
+    });
+
+    loadHistory();
+  </script>
+</body>
+</html>
